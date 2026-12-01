@@ -255,7 +255,7 @@ export default function Page() {
         <section
           id="home"
           data-sr="group"
-          className="mx-auto grid w-full max-w-[1200px] scroll-mt-[var(--header-height)] items-center gap-10 px-4 pb-12 pt-5 sm:px-6 sm:pb-16 lg:grid-cols-2 lg:gap-14 lg:px-8 lg:pb-20 lg:pt-3"
+          className="mx-auto grid min-h-[calc(100dvh_-_var(--header-height))] w-full max-w-[1200px] scroll-mt-[var(--header-height)] content-start items-center gap-10 px-4 pb-12 pt-5 sm:px-6 sm:pb-16 lg:grid-cols-2 lg:gap-14 lg:px-8 lg:pb-20 lg:pt-7"
         >
           <div className="text-center lg:text-left">
             <p className="type-meta font-semibold uppercase tracking-[0.14em] text-[var(--font-color)]">
@@ -342,8 +342,7 @@ export default function Page() {
 
         <section
           id="about"
-          className="py-16 sm:py-20"
-          style={{ background: "var(--surface-gradient)" }}
+          className="scroll-mt-[var(--header-height)] py-16 sm:py-20"
         >
           <div className="mx-auto grid w-full max-w-[1200px] gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
             <div>
