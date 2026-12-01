@@ -11,7 +11,7 @@ export default function RotatingTextRing({ text }) {
         {chars.map((char, index) => (
           <b
             key={`${char}-${index}`}
-            className="ring-text-font absolute left-1/2 top-0 text-[18px] font-semibold uppercase tracking-[0.5px] text-zinc-700 dark:text-zinc-200"
+            className="type-body absolute left-1/2 top-0 font-semibold uppercase leading-none tracking-wide text-zinc-700 dark:text-zinc-200"
             style={{
               transform: `rotate(${index * step}deg)`,
               transformOrigin: `0 ${radius}px`,

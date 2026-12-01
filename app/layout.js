@@ -1,21 +1,8 @@
-import { Be_Vietnam_Pro, Poppins, Work_Sans } from "next/font/google";
+import { Be_Vietnam_Pro } from "next/font/google";
 import "./globals.css";
-
-const poppins = Poppins({
-  subsets: ["latin"],
-  variable: "--font-poppins",
-  weight: ["300", "400", "500", "600", "700", "800"],
-});
-
-const workSans = Work_Sans({
-  subsets: ["latin"],
-  variable: "--font-work-sans",
-  weight: ["500", "600", "700"],
-});
 
 const beVietnamPro = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
-  variable: "--font-be-vietnam-pro",
   weight: ["400", "500", "600", "700", "800"],
 });
 
@@ -37,11 +24,7 @@ export default function RootLayout({ children }) {
           rel="stylesheet"
         />
       </head>
-      <body
-        className={`${poppins.variable} ${workSans.variable} ${beVietnamPro.variable}`}
-      >
-        {children}
-      </body>
+      <body className={beVietnamPro.className}>{children}</body>
     </html>
   );
 }
