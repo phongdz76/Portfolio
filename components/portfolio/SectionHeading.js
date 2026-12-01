@@ -1,22 +1,22 @@
 export default function SectionHeading({
   subtitle,
   title,
+  id,
   align = "center",
   className = "",
 }) {
   const isCenter = align === "center";
 
   return (
-    <div className={`${isCenter ? "text-center" : "text-left"} ${className}`}>
-      <span className="block text-xs font-semibold uppercase tracking-[0.2em] text-[var(--main-color)] sm:text-sm">
+    <div data-sr="up" className={`${isCenter ? "text-center" : "text-left"} ${className}`}>
+      <span className="type-meta block font-semibold uppercase tracking-[0.14em] text-[var(--main-color)]">
         {subtitle}
       </span>
-      <h2 className="mt-2 text-3xl font-extrabold leading-tight text-[var(--font-color)] sm:text-4xl lg:text-5xl">
+      <h2 id={id} className="type-section mt-2 text-[var(--heading-color)]">
         {title}
       </h2>
       <div
-        className={`mt-4 h-[3px] w-16 rounded-full ${isCenter ? "mx-auto" : ""}`}
-        style={{ background: "var(--main-gradient)" }}
+        className={`accent-fill mt-4 h-[3px] w-16 rounded-full ${isCenter ? "mx-auto" : ""}`}
       />
     </div>
   );

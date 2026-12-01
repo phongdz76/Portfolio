@@ -5,20 +5,33 @@
 @import "aos/dist/aos.css";
 
 :root {
+  --header-height: 76px;
   --bg-color: #f5e6d3;
   --surface-gradient: linear-gradient(0deg, #faf5f0 0%, #f5e6d3 51%, #f0d5b8 100%);
-  --main-gradient: linear-gradient(180deg, #dc4b23 0%, #b43219 51%, #8c230f 100%);
+  --header-surface: var(--surface-gradient);
+  --accent-fill: linear-gradient(180deg, #dc4b23 0%, #b43219 51%, #8c230f 100%);
   --main-color: #dc4b23;
+  --on-accent: #fff;
+  --accent-subtle: #f6ded0;
+  --accent-border: #ddad96;
+  --accent-focus: #dc4b231f;
   --font-color: #8b4513;
+  --heading-color: var(--font-color);
   color-scheme: light;
 }
 
 html.dark {
   --bg-color: #0c0c0c;
   --surface-gradient: linear-gradient(0deg, #1e1e1e 0%, #2d2d2d 51%, #404040 100%);
-  --main-gradient: linear-gradient(180deg, #667eea 0%, #764ba2 51%, #4c1d95 100%);
-  --main-color: #667eea;
+  --header-surface: #1a1a1a;
+  --main-color: #50ddc4;
+  --accent-fill: var(--main-color);
+  --on-accent: #10221f;
+  --accent-subtle: #17302c;
+  --accent-border: #27584f;
+  --accent-focus: #50ddc438;
   --font-color: #e0e0e0;
+  --heading-color: #f4f4f5;
   color-scheme: dark;
 }
 
@@ -32,27 +45,127 @@ body {
   min-height: 100%;
   background: var(--bg-color);
   color: var(--font-color);
-  font-family: var(--font-poppins), sans-serif;
   transition: background-color 0.45s ease, color 0.45s ease;
 }
 
-html.lang-vi body {
-  font-family: var(--font-be-vietnam-pro), sans-serif;
+@layer components {
+  .type-display {
+    font-size: clamp(2.25rem, 4.2vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+  }
+
+  .type-section {
+    font-size: clamp(1.875rem, 3.35vw, 2.75rem);
+    font-weight: 800;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+  }
+
+  .type-card {
+    @apply text-xl font-bold leading-snug;
+  }
+
+  .type-body {
+    @apply text-base leading-relaxed;
+  }
+
+  .type-label {
+    @apply text-sm;
+  }
+
+  .type-meta {
+    @apply text-xs;
+  }
 }
 
-.ring-text-font {
-  font-family: var(--font-work-sans), sans-serif;
+.accent-fill {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}
+
+.accent-text {
+  background: var(--accent-fill);
+  color: transparent;
+  background-clip: text;
+  -webkit-background-clip: text;
 }
 
 .role-line {
-  color: transparent;
-  -webkit-text-stroke: 0.5px var(--main-color);
-  background: var(--main-gradient);
-  background-clip: text;
-  -webkit-background-clip: text;
   opacity: 0;
   transform: translateY(12px);
   animation: roleFade 0.55s ease forwards;
+}
+
+.work-timeline {
+  --timeline-gutter: 1.75rem;
+  --timeline-gap: 1rem;
+  --marker-top: 2rem;
+  display: grid;
+  gap: var(--timeline-gap);
+  padding-inline-start: var(--timeline-gutter);
+}
+
+.work-timeline > li {
+  position: relative;
+}
+
+.work-timeline > li::before,
+.work-timeline > li:not(:last-child)::after {
+  position: absolute;
+  inset-inline-start: calc(0.5rem - var(--timeline-gutter));
+  top: var(--marker-top);
+  content: "";
+}
+
+.work-timeline > li::before {
+  z-index: 1;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--main-color);
+  box-shadow: 0 0 0 4px var(--accent-subtle);
+  transform: translate(-50%, -50%);
+}
+
+.work-timeline > li:not(:last-child)::after {
+  width: 1px;
+  height: calc(100% + var(--timeline-gap));
+  background: var(--accent-border);
+}
+
+.dark .work-card {
+  border-color: #343434;
+}
+
+@media (hover: hover) {
+  .work-card:hover {
+    border-color: var(--accent-border);
+    box-shadow: 0 12px 24px rgb(0 0 0 / 18%);
+  }
+}
+
+.work-card:is(:active, [data-pressed]) {
+  border-color: var(--accent-border);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .work-card:is(:active, [data-pressed]) {
+    transform: scale(0.995);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .work-card:hover:not(:active, [data-pressed]) {
+    transform: translateY(-3px);
+  }
+}
+
+@media (min-width: 640px) {
+  .work-timeline {
+    --timeline-gutter: 2.25rem;
+  }
 }
 
 .animate-hero-float {
@@ -133,10 +246,6 @@ html.lang-vi body {
 }
 
 @media (max-width: 768px) {
-  .role-line {
-    -webkit-text-stroke: 0.35px var(--main-color);
-  }
-
   .animate-hero-float {
     animation-duration: 5.3s;
   }

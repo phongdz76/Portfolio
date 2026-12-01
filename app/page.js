@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import NavHeader from "../components/portfolio/NavHeader";
 import SectionHeading from "../components/portfolio/SectionHeading";
 import RotatingTextRing from "../components/portfolio/RotatingTextRing";
+import WorkExperience from "../components/portfolio/WorkExperience";
 import {
   AboutTextCard,
   ContactInfoCard,
@@ -14,6 +15,7 @@ import {
 import {
   ABOUT_CARDS,
   CONTACT_CARDS,
+  CV_PATH,
   portfolioContent,
   PROJECTS,
   RING_TEXT,
@@ -85,7 +87,6 @@ export default function Page() {
 
   useEffect(() => {
     document.documentElement.lang = language === "vi" ? "vi" : "en";
-    document.documentElement.classList.toggle("lang-vi", language === "vi");
     localStorage.setItem("language", language);
   }, [language]);
 
@@ -115,7 +116,13 @@ export default function Page() {
   }, []);
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
     let mounted = true;
+    let scrollReveal;
+    let headerAnimation;
 
     (async () => {
       try {
@@ -138,19 +145,29 @@ export default function Page() {
         });
 
         const ScrollReveal = ScrollRevealModule.default;
-        const sr = ScrollReveal({
-          distance: "40px",
-          duration: 850,
+        scrollReveal = ScrollReveal({
+          origin: "bottom",
+          distance: "16px",
+          duration: 500,
           easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          viewFactor: 0.12,
           reset: false,
+          cleanup: true,
+          afterReveal: (element) => {
+            // Let the card's CSS take over once the entrance animation ends.
+            element.style.removeProperty("opacity");
+            element.style.removeProperty("transform");
+            element.style.removeProperty("transition");
+          },
         });
 
-        sr.reveal("[data-sr='up']", { origin: "bottom", interval: 100 });
-        sr.reveal("[data-sr='left']", { origin: "left", interval: 120 });
-        sr.reveal("[data-sr='right']", { origin: "right", interval: 120 });
+        scrollReveal.reveal("[data-sr='up']");
+        document.querySelectorAll("[data-sr='group']").forEach((group) => {
+          scrollReveal.reveal(Array.from(group.children), { interval: 75 });
+        });
 
         const gsap = gsapModule.gsap || gsapModule.default || gsapModule;
-        gsap.fromTo(
+        headerAnimation = gsap.fromTo(
           "header",
           { y: -36, opacity: 0 },
           { y: 0, opacity: 1, duration: 0.65, ease: "power2.out" },
@@ -162,6 +179,8 @@ export default function Page() {
 
     return () => {
       mounted = false;
+      scrollReveal?.destroy();
+      headerAnimation?.revert();
     };
   }, []);
 
@@ -208,9 +227,9 @@ export default function Page() {
   };
 
   const fieldClass =
-    "peer w-full rounded-2xl border-2 border-[var(--main-color)]/25 bg-white/95 px-4 py-4 pr-11 text-sm text-[var(--font-color)] outline-none transition-all duration-300 placeholder-transparent focus:-translate-y-0.5 focus:border-[var(--main-color)] focus:shadow-[0_0_0_3px_rgba(220,75,35,0.12)] dark:bg-[#2d2d2df0]";
+    "type-body peer w-full rounded-2xl border-2 border-[var(--main-color)]/25 bg-white/95 px-4 py-4 pr-11 text-[var(--font-color)] outline-none transition-all duration-300 placeholder-transparent focus:-translate-y-0.5 focus:border-[var(--main-color)] focus:shadow-[0_0_0_3px_var(--accent-focus)] dark:bg-[#2d2d2df0]";
   const labelClass =
-    "pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 bg-transparent px-1 text-sm text-[var(--font-color)]/70 transition-all duration-300 peer-focus:-top-2 peer-focus:left-3 peer-focus:translate-y-0 peer-focus:bg-[var(--bg-color)] peer-focus:text-xs peer-focus:font-semibold peer-focus:text-[var(--main-color)] peer-[:not(:placeholder-shown)]:-top-2 peer-[:not(:placeholder-shown)]:left-3 peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:bg-[var(--bg-color)] peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:font-semibold peer-[:not(:placeholder-shown)]:text-[var(--main-color)]";
+    "type-body pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 bg-transparent px-1 text-[var(--font-color)]/70 transition-all duration-300 peer-focus:-top-2 peer-focus:left-3 peer-focus:translate-y-0 peer-focus:bg-[var(--bg-color)] peer-focus:text-xs peer-focus:font-semibold peer-focus:text-[var(--main-color)] peer-[:not(:placeholder-shown)]:-top-2 peer-[:not(:placeholder-shown)]:left-3 peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:bg-[var(--bg-color)] peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:font-semibold peer-[:not(:placeholder-shown)]:text-[var(--main-color)]";
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[var(--bg-color)] text-[var(--font-color)] transition-colors duration-500">
@@ -232,16 +251,17 @@ export default function Page() {
         labels={t}
       />
 
-      <main className="pt-[90px]">
+      <main className="pt-[var(--header-height)]">
         <section
           id="home"
-          className="mx-auto grid w-full max-w-[1200px] items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-2 lg:gap-14 lg:px-8 lg:py-20"
+          data-sr="group"
+          className="mx-auto grid w-full max-w-[1200px] scroll-mt-[var(--header-height)] items-center gap-10 px-4 pb-12 pt-5 sm:px-6 sm:pb-16 lg:grid-cols-2 lg:gap-14 lg:px-8 lg:pb-20 lg:pt-3"
         >
-          <div data-sr="left" className="text-center lg:text-left">
-            <h3 className="text-sm font-medium uppercase tracking-[0.08em] text-[var(--font-color)] sm:text-base">
+          <div className="text-center lg:text-left">
+            <p className="type-meta font-semibold uppercase tracking-[0.14em] text-[var(--font-color)]">
               {t.welcome}
-            </h3>
-            <h1 className="mt-3 text-4xl font-extrabold leading-tight text-[var(--font-color)] sm:text-5xl lg:text-6xl">
+            </p>
+            <h1 className="type-display mt-3 text-[var(--heading-color)]">
               {t.intro}
             </h1>
 
@@ -249,7 +269,7 @@ export default function Page() {
               {ROLES[language].map((role, index) => (
                 <p
                   key={role}
-                  className="role-line text-lg font-bold tracking-[0.03em] sm:text-xl"
+                  className="type-card role-line accent-text"
                   style={{ animationDelay: `${index * 120}ms` }}
                 >
                   {role}
@@ -257,15 +277,14 @@ export default function Page() {
               ))}
             </div>
 
-            <p className="mx-auto mt-6 max-w-xl text-sm leading-7 text-[var(--font-color)]/90 sm:text-base lg:mx-0">
+            <p className="type-body mx-auto mt-6 max-w-xl text-[var(--font-color)]/90 lg:mx-0">
               {t.heroParagraph}
             </p>
 
             <div className="mt-8 flex flex-col items-center gap-3 xs:flex-row xs:justify-center lg:justify-start">
               <a
                 href="#contact"
-                className="inline-flex min-w-[150px] items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:-translate-y-0.5"
-                style={{ background: "var(--main-gradient)" }}
+                className="type-label accent-fill inline-flex min-w-[150px] items-center justify-center gap-2 rounded-lg px-4 py-2.5 font-semibold shadow-lg transition hover:-translate-y-0.5"
               >
                 {t.hireNow}
                 <i
@@ -274,10 +293,10 @@ export default function Page() {
                 />
               </a>
               <a
-                href="/images/CV_NguyenHoThanhPhong.pdf"
+                href={CV_PATH}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-w-[150px] items-center justify-center gap-2 rounded-lg border border-black/15 bg-white/80 px-4 py-2.5 text-sm font-semibold text-zinc-900 shadow-[0_3px_12px_rgba(0,0,0,0.1)] transition hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(0,0,0,0.16)] dark:border-white/20 dark:bg-[#2d2d2de6] dark:text-zinc-100"
+                className="type-label inline-flex min-w-[150px] items-center justify-center gap-2 rounded-lg border border-black/15 bg-white/80 px-4 py-2.5 font-semibold text-zinc-900 shadow-[0_3px_12px_rgba(0,0,0,0.1)] transition hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(0,0,0,0.16)] dark:border-white/20 dark:bg-[#2d2d2de6] dark:text-zinc-100"
               >
                 {t.downloadCv}
                 <i className="bx bx-download text-base" aria-hidden="true" />
@@ -293,11 +312,10 @@ export default function Page() {
                   rel="noreferrer"
                   aria-label={social.name}
                   title={social.name}
-                  className="group relative inline-flex h-11 w-11 items-center justify-center rounded-full bg-white text-xl text-[var(--main-color)] transition hover:-translate-y-1 hover:text-white dark:bg-[#2d2d2d]"
+                  className="group relative isolate inline-flex h-11 w-11 items-center justify-center rounded-full bg-white text-xl text-[var(--main-color)] transition hover:-translate-y-1 hover:text-[var(--on-accent)] dark:bg-[#2d2d2d]"
                 >
                   <span
-                    className="absolute inset-0 -z-10 rounded-full opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                    style={{ background: "var(--main-gradient)" }}
+                    className="accent-fill absolute inset-0 -z-10 rounded-full opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                   />
                   <i className={social.icon} aria-hidden="true" />
                 </a>
@@ -305,7 +323,7 @@ export default function Page() {
             </div>
           </div>
 
-          <div data-sr="right" className="flex justify-center lg:justify-end">
+          <div className="flex justify-center lg:justify-end">
             <div className="relative flex h-[290px] w-[290px] items-center justify-center sm:h-[360px] sm:w-[360px] lg:h-[500px] lg:w-[500px]">
               <img
                 src="/images/anh1.jpg"
@@ -328,14 +346,14 @@ export default function Page() {
           style={{ background: "var(--surface-gradient)" }}
         >
           <div className="mx-auto grid w-full max-w-[1200px] gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
-            <div data-sr="left">
+            <div>
               <SectionHeading
                 subtitle={t.aboutEyebrow}
                 title={t.aboutTitle}
                 align="left"
               />
 
-              <div className="mt-8 space-y-3">
+              <div data-sr="group" className="mt-8 space-y-3">
                 {ABOUT_CARDS.map((card) => (
                   <AboutTextCard
                     key={card.icon}
@@ -346,10 +364,10 @@ export default function Page() {
               </div>
 
               <a
-                href="/images/CV_NguyenHoThanhPhong.pdf"
+                href={CV_PATH}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-7 inline-flex min-w-[150px] items-center justify-center gap-2 rounded-lg border border-black/15 bg-white/80 px-4 py-2.5 text-sm font-semibold text-zinc-900 shadow-[0_3px_12px_rgba(0,0,0,0.1)] transition hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(0,0,0,0.16)] dark:border-white/20 dark:bg-[#2d2d2de6] dark:text-zinc-100"
+                className="type-label mt-7 inline-flex min-w-[150px] items-center justify-center gap-2 rounded-lg border border-black/15 bg-white/80 px-4 py-2.5 font-semibold text-zinc-900 shadow-[0_3px_12px_rgba(0,0,0,0.1)] transition hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(0,0,0,0.16)] dark:border-white/20 dark:bg-[#2d2d2de6] dark:text-zinc-100"
               >
                 {t.downloadCv}
                 <i className="bx bx-download text-base" aria-hidden="true" />
@@ -357,7 +375,7 @@ export default function Page() {
             </div>
 
             <div
-              data-sr="right"
+              data-sr="up"
               className="flex items-center justify-center lg:justify-end"
             >
               <div className="relative h-[340px] w-[260px] sm:h-[420px] sm:w-[320px]">
@@ -382,6 +400,8 @@ export default function Page() {
           </div>
         </section>
 
+        <WorkExperience language={language} subtitle={t.experienceEyebrow} />
+
         <section id="services" className="py-16 sm:py-20">
           <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
             <SectionHeading
@@ -390,7 +410,7 @@ export default function Page() {
               className="mb-10"
             />
             <div
-              data-sr="up"
+              data-sr="group"
               className="grid gap-6 md:grid-cols-2 xl:grid-cols-3"
             >
               {SERVICES.map((service) => (
@@ -414,7 +434,7 @@ export default function Page() {
               className="mb-10"
             />
             <div
-              data-sr="up"
+              data-sr="group"
               className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3"
             >
               {PROJECTS.map((project) => (
@@ -438,11 +458,10 @@ export default function Page() {
               className="mb-10"
             />
             <div
-              data-sr="up"
               className="rounded-3xl p-5 shadow-[0_14px_30px_rgba(0,0,0,0.14)] sm:p-7"
               style={{ background: "var(--surface-gradient)" }}
             >
-              <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              <div data-sr="group" className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                 {SKILL_GROUPS.map((group) => (
                   <SkillCategoryCard
                     key={group.title.en}
@@ -488,12 +507,12 @@ export default function Page() {
               title={t.contactTitle}
               className="mx-auto mb-10 max-w-3xl"
             />
-            <p className="mx-auto -mt-4 max-w-3xl text-center text-sm leading-7 text-[var(--font-color)]/90 sm:text-base">
+            <p data-sr="up" className="type-body mx-auto -mt-4 max-w-3xl text-center text-[var(--font-color)]/90">
               {t.contactSubtitle}
             </p>
 
             <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_1.45fr] lg:gap-12">
-              <div data-sr="left" className="space-y-5">
+              <div data-sr="group" className="space-y-5">
                 {CONTACT_CARDS.map((card) => (
                   <ContactInfoCard
                     key={card.icon}
@@ -509,7 +528,7 @@ export default function Page() {
               </div>
 
               <div
-                data-sr="right"
+                data-sr="up"
                 className="relative overflow-hidden rounded-[26px] border border-white/20 bg-white/20 p-5 backdrop-blur-2xl sm:p-8 dark:bg-black/25"
               >
                 <form onSubmit={handleSubmit} className="relative space-y-5">
@@ -596,7 +615,7 @@ export default function Page() {
                     />
                     <label
                       htmlFor="message"
-                      className="pointer-events-none absolute left-4 top-5 bg-transparent px-1 text-sm text-[var(--font-color)]/70 transition-all duration-300 peer-focus:-top-2 peer-focus:left-3 peer-focus:translate-y-0 peer-focus:bg-[var(--bg-color)] peer-focus:text-xs peer-focus:font-semibold peer-focus:text-[var(--main-color)] peer-[:not(:placeholder-shown)]:-top-2 peer-[:not(:placeholder-shown)]:left-3 peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:bg-[var(--bg-color)] peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:font-semibold peer-[:not(:placeholder-shown)]:text-[var(--main-color)]"
+                      className="type-body pointer-events-none absolute left-4 top-5 bg-transparent px-1 text-[var(--font-color)]/70 transition-all duration-300 peer-focus:-top-2 peer-focus:left-3 peer-focus:translate-y-0 peer-focus:bg-[var(--bg-color)] peer-focus:text-xs peer-focus:font-semibold peer-focus:text-[var(--main-color)] peer-[:not(:placeholder-shown)]:-top-2 peer-[:not(:placeholder-shown)]:left-3 peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:bg-[var(--bg-color)] peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:font-semibold peer-[:not(:placeholder-shown)]:text-[var(--main-color)]"
                     >
                       {t.messagePlaceholder}
                     </label>
@@ -607,9 +626,8 @@ export default function Page() {
                     <button
                       type="submit"
                       disabled={isSending}
-                      className="inline-flex min-w-[200px] items-center justify-center gap-2 rounded-full border-2 border-transparent px-6 py-3 text-sm font-semibold text-white shadow-[0_12px_24px_rgba(0,0,0,0.2)] transition hover:-translate-y-1 disabled:cursor-not-allowed disabled:opacity-70"
+                      className="type-label accent-fill inline-flex min-w-[200px] items-center justify-center gap-2 rounded-full border-2 border-transparent px-6 py-3 font-semibold shadow-[0_12px_24px_rgba(0,0,0,0.2)] transition hover:-translate-y-1 disabled:cursor-not-allowed disabled:opacity-70"
                       style={{
-                        background: "var(--main-gradient)",
                         backgroundOrigin: "border-box",
                         backgroundRepeat: "no-repeat",
                       }}
@@ -624,7 +642,7 @@ export default function Page() {
 
                 {status.type !== "idle" && (
                   <div
-                    className={`mt-5 flex items-start gap-3 rounded-2xl px-4 py-3 text-sm text-white ${
+                    className={`type-label mt-5 flex items-start gap-3 rounded-2xl px-4 py-3 text-white ${
                       status.type === "success"
                         ? "bg-emerald-600/90"
                         : status.type === "error"
@@ -658,7 +676,7 @@ export default function Page() {
         </section>
       </main>
 
-      <footer className="border-t border-black/10 py-6 text-center text-sm text-[var(--font-color)]/90 dark:border-white/10">
+      <footer className="type-label border-t border-black/10 py-6 text-center text-[var(--font-color)]/90 dark:border-white/10">
         Copyright &#169; 2026 by{" "}
         <span className="font-semibold">phongdz76</span>
       </footer>
