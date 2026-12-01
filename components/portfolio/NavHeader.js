@@ -16,16 +16,16 @@ export default function NavHeader({
       className="fixed inset-x-0 top-0 z-50 backdrop-blur-md after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-black/10 dark:after:bg-white/10"
       style={{ background: "var(--header-surface)" }}
     >
-      <div className="mx-auto flex h-[var(--header-height)] w-full max-w-[1200px] items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-[var(--header-height)] w-full max-w-[1200px] items-center justify-between px-4 sm:px-6 lg:px-8 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         <a
           href="#home"
-          className="text-3xl font-bold leading-none text-zinc-900 dark:text-zinc-100"
+          className="text-3xl font-bold leading-none text-zinc-900 xl:justify-self-start dark:text-zinc-100"
         >
           <span className="accent-text">P</span>
           hong
         </a>
 
-        <nav className="hidden items-center gap-5 lg:flex">
+        <nav className="hidden items-center gap-7 lg:flex xl:gap-9">
           {navItems.map(([id, label]) => (
             <a
               key={id}
@@ -42,7 +42,11 @@ export default function NavHeader({
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div
+          className={`flex items-center gap-2 xl:justify-self-end xl:gap-3 ${
+            language === "vi" ? "xl:-mr-12" : "xl:-mr-8"
+          }`}
+        >
           <button
             type="button"
             onClick={onToggleLanguage}
