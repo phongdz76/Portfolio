@@ -7,31 +7,45 @@
 :root {
   --header-height: 76px;
   --bg-color: #f5e6d3;
-  --surface-gradient: linear-gradient(0deg, #faf5f0 0%, #f5e6d3 51%, #f0d5b8 100%);
-  --header-surface: var(--surface-gradient);
+  --surface-gradient: rgba(255, 250, 244, 0.52);
+  --surface-panel: rgba(255, 250, 244, 0.65);
+  --header-surface: rgba(248, 238, 226, 0.78);
   --accent-fill: linear-gradient(180deg, #dc4b23 0%, #b43219 51%, #8c230f 100%);
   --main-color: #dc4b23;
   --on-accent: #fff;
   --accent-subtle: #f6ded0;
   --accent-border: #ddad96;
   --accent-focus: #dc4b231f;
+  --spotlight-color: rgba(220, 75, 35, 0.11);
   --font-color: #8b4513;
   --heading-color: var(--font-color);
+  --page-bg: radial-gradient(900px 520px at 80% -10%,
+      rgba(220, 75, 35, 0.07),
+      transparent 70%),
+    var(--bg-color);
   color-scheme: light;
 }
 
 html.dark {
-  --bg-color: #0c0c0c;
-  --surface-gradient: linear-gradient(0deg, #1e1e1e 0%, #2d2d2d 51%, #404040 100%);
-  --header-surface: #1a1a1a;
+  --bg-color: #0a0b0e;
+  --surface-gradient: rgba(16, 18, 24, 0.56);
+  --header-surface: rgba(10, 11, 14, 0.72);
   --main-color: #50ddc4;
   --accent-fill: var(--main-color);
   --on-accent: #10221f;
   --accent-subtle: #17302c;
   --accent-border: #27584f;
   --accent-focus: #50ddc438;
+  --spotlight-color: rgba(80, 221, 196, 0.12);
   --font-color: #e0e0e0;
   --heading-color: #f4f4f5;
+  --page-bg: radial-gradient(1100px 560px at 72% -8%,
+      rgba(80, 221, 196, 0.06),
+      transparent 68%),
+    radial-gradient(900px 520px at 14% 48%,
+      rgba(255, 255, 255, 0.025),
+      transparent 70%),
+    var(--bg-color);
   color-scheme: dark;
 }
 
@@ -43,9 +57,16 @@ body {
 body {
   margin: 0;
   min-height: 100%;
-  background: var(--bg-color);
+  background: var(--page-bg);
+  background-color: var(--bg-color);
   color: var(--font-color);
   transition: background-color 0.45s ease, color 0.45s ease;
+}
+
+.page-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
 }
 
 @layer components {
@@ -57,10 +78,10 @@ body {
   }
 
   .type-section {
-    font-size: clamp(1.875rem, 3.35vw, 2.75rem);
+    font-size: clamp(2rem, 3.6vw, 3rem);
     font-weight: 800;
-    line-height: 1.18;
-    letter-spacing: -0.025em;
+    line-height: 1.12;
+    letter-spacing: -0.035em;
   }
 
   .type-card {
@@ -107,19 +128,43 @@ body {
   padding-inline-start: var(--timeline-gutter);
 }
 
-.work-timeline > li {
+.work-timeline>li {
   position: relative;
 }
 
-.work-timeline > li::before,
-.work-timeline > li:not(:last-child)::after {
+.work-timeline>li::before,
+.work-timeline>li:not(:last-child)::after {
   position: absolute;
   inset-inline-start: calc(0.5rem - var(--timeline-gutter));
   top: var(--marker-top);
   content: "";
 }
 
-.work-timeline > li::before {
+.work-timeline>li:hover::before {
+  transform: translate(-50%, -50%) scale(1.28);
+  box-shadow: 0 0 0 6px var(--accent-subtle), 0 0 14px var(--main-color);
+}
+
+/* Mouse-tracking card spotlight effect */
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    var(--spotlight-color),
+    transparent 65%
+  );
+  transition: opacity 0.3s ease;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+.work-timeline>li::before {
   z-index: 1;
   width: 10px;
   height: 10px;
@@ -129,7 +174,7 @@ body {
   transform: translate(-50%, -50%);
 }
 
-.work-timeline > li:not(:last-child)::after {
+.work-timeline>li:not(:last-child)::after {
   width: 1px;
   height: calc(100% + var(--timeline-gap));
   background: var(--accent-border);
@@ -197,6 +242,7 @@ body {
 }
 
 @keyframes heroFloat {
+
   0%,
   100% {
     transform: translateY(0);
@@ -208,6 +254,7 @@ body {
 }
 
 @keyframes shapeFloat {
+
   0%,
   100% {
     transform: translateY(0) rotate(0deg);

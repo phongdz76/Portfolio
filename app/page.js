@@ -5,6 +5,7 @@ import NavHeader from "../components/portfolio/NavHeader";
 import SectionHeading from "../components/portfolio/SectionHeading";
 import RotatingTextRing from "../components/portfolio/RotatingTextRing";
 import WorkExperience from "../components/portfolio/WorkExperience";
+import InteractiveFluidBackground from "../components/portfolio/InteractiveFluidBackground";
 import {
   AboutTextCard,
   ContactInfoCard,
@@ -26,21 +27,6 @@ import {
   SOCIALS,
 } from "../lib/portfolio-content";
 
-const FLOATING_SHAPES = [
-  { size: "h-24 w-24", position: "top-[12%] left-[8%]", duration: "6.5s" },
-  { size: "h-32 w-32", position: "top-[20%] right-[12%]", duration: "7.5s" },
-  { size: "h-20 w-20", position: "bottom-[24%] left-[16%]", duration: "8s" },
-  { size: "h-28 w-28", position: "bottom-[8%] right-[7%]", duration: "6.8s" },
-];
-
-const PARTICLES = [
-  { left: "10%", delay: "0s", duration: "9s" },
-  { left: "28%", delay: "1.4s", duration: "10s" },
-  { left: "46%", delay: "3s", duration: "11s" },
-  { left: "64%", delay: "0.8s", duration: "8.6s" },
-  { left: "82%", delay: "2.1s", duration: "10.5s" },
-];
-
 export default function Page() {
   const [theme, setTheme] = useState("light");
   const [language, setLanguage] = useState("en");
@@ -55,8 +41,23 @@ export default function Page() {
   const [isSending, setIsSending] = useState(false);
   const [status, setStatus] = useState({ type: "idle", message: "" });
   const [aboutImageIndex, setAboutImageIndex] = useState(0);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [heroTilt, setHeroTilt] = useState({ x: 0, y: 0 });
 
   const t = useMemo(() => portfolioContent[language], [language]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const doc = document.documentElement;
+      const maxScroll = doc.scrollHeight - doc.clientHeight;
+      const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+      setScrollProgress(ratio);
+    };
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -232,7 +233,13 @@ export default function Page() {
     "type-body pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 bg-transparent px-1 text-[var(--font-color)]/70 transition-all duration-300 peer-focus:-top-2 peer-focus:left-3 peer-focus:translate-y-0 peer-focus:bg-[var(--bg-color)] peer-focus:text-xs peer-focus:font-semibold peer-focus:text-[var(--main-color)] peer-[:not(:placeholder-shown)]:-top-2 peer-[:not(:placeholder-shown)]:left-3 peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:bg-[var(--bg-color)] peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:font-semibold peer-[:not(:placeholder-shown)]:text-[var(--main-color)]";
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[var(--bg-color)] text-[var(--font-color)] transition-colors duration-500">
+    <div className="relative isolate min-h-screen overflow-x-hidden bg-transparent text-[var(--font-color)] transition-colors duration-500">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed left-0 top-0 z-[60] h-[2.5px] w-full origin-left bg-[var(--main-color)] transition-transform duration-75"
+        style={{ transform: `scaleX(${scrollProgress})` }}
+      />
+      <InteractiveFluidBackground theme={theme} />
       <NavHeader
         navItems={t.nav}
         activeSection={activeSection}
@@ -255,7 +262,7 @@ export default function Page() {
         <section
           id="home"
           data-sr="group"
-          className="mx-auto grid min-h-[calc(100dvh_-_var(--header-height))] w-full max-w-[1200px] scroll-mt-[var(--header-height)] content-start items-center gap-10 px-4 pb-12 pt-5 sm:px-6 sm:pb-16 lg:grid-cols-2 lg:gap-14 lg:px-8 lg:pb-20 lg:pt-7"
+          className="mx-auto grid min-h-[min(calc(100dvh_-_var(--header-height)),760px)] w-full max-w-[1200px] scroll-mt-[var(--header-height)] content-center items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-2 lg:gap-14 lg:px-8 lg:py-16"
         >
           <div className="text-center lg:text-left">
             <p className="type-meta font-semibold uppercase tracking-[0.14em] text-[var(--font-color)]">
@@ -324,7 +331,19 @@ export default function Page() {
           </div>
 
           <div className="flex justify-center lg:justify-end">
-            <div className="relative flex h-[290px] w-[290px] items-center justify-center sm:h-[360px] sm:w-[360px] lg:h-[500px] lg:w-[500px]">
+            <div
+              onPointerMove={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                const nx = (e.clientX - rect.left) / rect.width - 0.5;
+                const ny = (e.clientY - rect.top) / rect.height - 0.5;
+                setHeroTilt({ x: nx * 12, y: -ny * 12 });
+              }}
+              onPointerLeave={() => setHeroTilt({ x: 0, y: 0 })}
+              className="relative flex h-[290px] w-[290px] items-center justify-center transition-transform duration-300 ease-out sm:h-[360px] sm:w-[360px] lg:h-[500px] lg:w-[500px]"
+              style={{
+                transform: `perspective(900px) rotateY(${heroTilt.x}deg) rotateX(${heroTilt.y}deg)`,
+              }}
+            >
               <img
                 src="/images/anh1.jpg"
                 alt="Phong portrait"
@@ -457,7 +476,7 @@ export default function Page() {
               className="mb-10"
             />
             <div
-              className="rounded-3xl p-5 shadow-[0_14px_30px_rgba(0,0,0,0.14)] sm:p-7"
+              className="rounded-3xl border border-black/10 p-5 shadow-[0_14px_30px_rgba(0,0,0,0.14)] backdrop-blur-sm sm:p-7 dark:border-white/[0.08]"
               style={{ background: "var(--surface-gradient)" }}
             >
               <div data-sr="group" className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -465,7 +484,7 @@ export default function Page() {
                   <SkillCategoryCard
                     key={group.title.en}
                     icon={group.icon}
-                    title={group.title.en}
+                    title={group.title[language]}
                     items={group.items}
                   />
                 ))}
@@ -476,30 +495,9 @@ export default function Page() {
 
         <section
           id="contact"
-          className="relative isolate overflow-hidden scroll-mt-24 py-16 sm:scroll-mt-28 sm:py-20"
+          className="relative isolate overflow-hidden scroll-mt-24 border-t border-black/10 py-16 backdrop-blur-[2px] sm:scroll-mt-28 sm:py-20 dark:border-white/[0.08]"
           style={{ background: "var(--surface-gradient)" }}
         >
-          <div className="pointer-events-none absolute inset-0 -z-10">
-            {FLOATING_SHAPES.map((shape, index) => (
-              <span
-                key={`shape-${index}`}
-                className={`contact-shape absolute rounded-full bg-[var(--main-color)]/15 ${shape.size} ${shape.position}`}
-                style={{ animationDuration: shape.duration }}
-              />
-            ))}
-            {PARTICLES.map((particle, index) => (
-              <span
-                key={`particle-${index}`}
-                className="contact-particle absolute bottom-[-20px] h-1 w-1 rounded-full bg-[var(--main-color)]/65"
-                style={{
-                  left: particle.left,
-                  animationDelay: particle.delay,
-                  animationDuration: particle.duration,
-                }}
-              />
-            ))}
-          </div>
-
           <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
             <SectionHeading
               subtitle={t.contactEyebrow}
@@ -528,7 +526,7 @@ export default function Page() {
 
               <div
                 data-sr="up"
-                className="relative overflow-hidden rounded-[26px] border border-white/20 bg-white/20 p-5 backdrop-blur-2xl sm:p-8 dark:bg-black/25"
+                className="relative overflow-hidden rounded-[26px] border border-black/10 bg-white/80 p-5 backdrop-blur-md sm:p-8 dark:border-white/10 dark:bg-[#14171f]/80"
               >
                 <form onSubmit={handleSubmit} className="relative space-y-5">
                   <div className="grid gap-4 sm:grid-cols-2">
